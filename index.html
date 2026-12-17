@@ -63,7 +63,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrol
 .shv .r-card .entry.inl{margin-top:0;}
 .r-tools{display:flex;align-items:center;gap:6px;}
 .shv-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;} .shv-top>span{font-size:13px;font-weight:700;color:var(--ink2);}
-.r-tool{height:24px;padding:0 10px;border-radius:7px;background:var(--card3);color:var(--ink2);font-size:11.5px;font-weight:600;}
+.r-tool{height:24px;min-width:62px;padding:0 8px;white-space:nowrap;border-radius:7px;background:var(--card3);color:var(--ink2);font-size:11.5px;font-weight:600;}
 .r-tool.rm{color:var(--out);} .r-tool:active{opacity:.7;}
 .sc-btns{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px;}
 .sc-btns.two{grid-template-columns:1fr 1fr;}
@@ -240,6 +240,7 @@ main:has(#v-rec.on){padding-bottom:8px;}
 .ed-time .tm-sel select{width:auto;min-width:44px;height:34px;padding:0 6px;border-radius:9px;font-size:13.5px;}
 .tm-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:left;white-space:normal;}
 .tm-row label{display:block;font-size:12px;color:var(--ink2);}
+.tm-row.one{grid-template-columns:1fr;gap:12px;} .tm-sel.c3{grid-template-columns:1.3fr 1fr 1fr;}
 .tm-sel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;}
 .tm-sel select{width:100%;height:46px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700;text-align:center;text-align-last:center;border:0;appearance:none;-webkit-appearance:none;}
 .d-btns button.off:active{opacity:.38;}
@@ -776,6 +777,7 @@ if(a0){ try{ ok=sessionStorage.getItem(SK)==='1'||localStorage.getItem(KK)===tok
       <div class="mt" id="r-date"></div>
       <button type="button" id="r-next" onclick="recMove(1)" aria-label="다음 출근기록"><svg class="chev" viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20"/></svg></button>
     </div>
+    <div class="shv-top" id="r-tools" style="display:none"></div>
     <div id="r-settle"></div>
     <div class="card r-card"><div class="r-head"><h2>앱별 콜</h2><span id="r-app-total"></span></div><div class="r-apps" id="r-apps"></div><div class="r-head r-sub"><h2>결제별</h2></div><div class="r-apps three" id="r-paysum"></div><div class="r-head r-sub"><h2>지출</h2><span id="r-exp-total"></span></div><div class="r-apps" id="r-exps" data-six></div></div>
     <div class="card r-card"><div class="r-head"><h2>근무 내역</h2><span id="r-list-total"></span></div><div id="r-list"></div></div>
@@ -1615,6 +1617,7 @@ function renderRec(){
     $('r-date').innerHTML=!w?'출근 전이에요<small>출근을 누르면 기록이 시작돼요</small>':`${mdw(w.s)} ${hm24(w.s)} ${on?'출근':'~ '+mdw(w.e)+' '+hm24(w.e)}`;
     $('r-prev').disabled=!(i>0); $('r-next').disabled=!(i>=0&&i<l.length-1); }
   const inc=sum(calls), exp=sum(exps), fee=calls.reduce((a,x)=>a+(x.fee||0),0);
+  $('r-tools').style.display=w?'':'none'; $('r-tools').innerHTML=w?`<span>출근카드</span><div class="r-tools">${shiftTools(w)}</div>`:'';
   $('r-settle').innerHTML=w?settleHtml(w,D,{rec:true}):'';
 
   // 카드 · 현금 · 이체 (수수료 빼기 전 받은 금액, 복합은 나눠서 합산)
@@ -2412,7 +2415,7 @@ function shiftBody(w,o){
   };
   const btns=[];
   if(!o.all&&rows.length>3) btns.push(`<button type="button" class="btn sec" onclick="toggleCard(${w.s})">${open?'접기':'전체 보기 ('+rows.length+'건)'}</button>`);
-  const tools=(!o.all&&!on)?`<button type="button" class="r-tool" onclick="saveCardImg(${w.s})">저장</button><button type="button" class="r-tool rm" onclick="delShift(${w.s})">삭제</button>`:'';
+  const tools=o.all?'':shiftTools(w);
   if(btns.length>1&&btns.length%2) btns[btns.length-1]=btns[btns.length-1].replace('class="btn ','class="btn wide ');
   return `<div class="shv">
     ${tools?`<div class="shv-top"><span>출근카드</span><div class="r-tools">${tools}</div></div>`:''}
@@ -2446,6 +2449,41 @@ function renderSheetList(){
 // 출근 기록이 없는 날에 출근·퇴근 시간을 직접 넣어요 (그 시간 사이의 내역이 출근카드로 묶여요)
 const parseHM=v=>{ const m=String(v).trim().match(/^(\d{1,2}):?(\d{2})$/); if(!m) return null; const h=+m[1], n=+m[2]; return (h<24&&n<60)?[h,n]:null; };
 const tmSel=(id,ts)=>{ const d=new Date(ts), H=d.getHours(), M=d.getMinutes(), o=(n,v)=>Array.from({length:n},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${pad(i)}</option>`).join(''); return `<select id="${id}-h" aria-label="시">${o(24,H)}</select><select id="${id}-m" aria-label="분">${o(60,M)}</select>`; };
+function shiftTools(w){
+  const on=!!w.on;
+  return (on?'':`<button type="button" class="r-tool" onclick="saveCardImg(${w.s})">저장</button>`)
+    +`<button type="button" class="r-tool" onclick="openEditShift(${w.s})">시간 수정</button>`
+    +(on?'':`<button type="button" class="r-tool rm" onclick="delShift(${w.s})">삭제</button>`);
+}
+// 출근카드의 출근·퇴근 시간을 고쳐요 (퇴근 날짜는 당일/다음날/이틀 뒤 중에서 골라요)
+function openEditShift(sv){
+  const w=allShifts().find(x=>x.s===sv); if(!w) return;
+  const on=!!w.on, d0=new Date(w.s), base=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()).getTime();
+  const off=Math.max(0,Math.min(3,Math.round((new Date(w.e).setHours(0,0,0,0)-base)/86400000)));
+  const opt=['당일','다음날','2일 뒤','3일 뒤'].map((t,i)=>`<option value="${i}"${i===off?' selected':''}>${t}</option>`).join('');
+  $('dt-t').textContent='출근 시간 수정';
+  $('dt-m').innerHTML=`${d0.getMonth()+1}월 ${d0.getDate()}일 출근카드${on?'\n근무 중이라 출근 시간만 고칠 수 있어요':''}\n<span class="tm-row one"><label>출근<span class="tm-sel">${tmSel('es-s',w.s)}</span></label>${on?'':`<label>퇴근<span class="tm-sel c3"><select id="es-off" aria-label="퇴근 날짜">${opt}</select>${tmSel('es-e',w.e)}</span></label>`}</span>`;
+  $('dt-b').className='cf-btns';
+  $('dt-b').innerHTML=`<button type="button" class="btn sec" onclick="dtClose()">취소</button><button type="button" class="btn primary" onclick="saveEditShift(${sv})">저장</button>`;
+  $('dt-ov').classList.add('on');
+}
+function saveEditShift(sv){
+  const l=allShifts(), w=l.find(x=>x.s===sv); if(!w) return dtClose();
+  const on=!!w.on, d0=new Date(sv), by=d0.getFullYear(), bm=d0.getMonth(), bd=d0.getDate();
+  const s=new Date(by,bm,bd,+$('es-s-h').value,+$('es-s-m').value,0).getTime();
+  let e;
+  if(on){ e=Date.now(); if(s>e) return toast('출근 시간이 지금보다 늦어요'); }
+  else {
+    e=new Date(by,bm,bd+(+$('es-off').value),+$('es-e-h').value,+$('es-e-m').value,59).getTime();
+    if(e<=s) return toast('퇴근 시간이 출근 시간보다 늦어야 해요');
+  }
+  if(l.some(o=>o.s!==sv&&s<o.e&&e>o.s)) return toast('다른 출근 기록과 시간이 겹쳐요');
+  const st=state.settings;
+  if(on) st.onAt=s;
+  else { const x=(st.work||[]).find(q=>q.s===sv); if(x){ x.s=s; x.e=e; } st.work.sort((a,b)=>a.s-b.s); }
+  if(cardOpen.has(sv)){ cardOpen.delete(sv); cardOpen.add(s); }
+  dtClose(); recView=on?null:s; inl=null; touch(); renderAll(); toast('출근 시간을 수정했어요');
+}
 function openAddShift(k){
   const [y,m,d]=k.split('-').map(Number);
   const a=new Date(y,m-1,d,20,0).getTime(), b=new Date(y,m-1,d+1,2,0).getTime();
