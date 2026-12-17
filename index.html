@@ -190,7 +190,7 @@ main:has(#v-rec.on){padding-bottom:8px;}
 #v-rec .rbar .mt::after,#v-rec .rbar .mt::before{display:none!important;content:none!important;}
 #v-rec .rbar .mt small{display:block;font-size:11.5px;font-weight:600;color:var(--ink2);}
 #h-tabs{grid-template-columns:repeat(5,1fr);gap:5px;} #h-tabs button{font-size:12.5px;padding:0 2px;letter-spacing:-.3px;white-space:nowrap;}
-.xf{margin:0 0 8px;}
+.xf{margin:0 0 8px;display:none;}
 .xf-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
 .xf-btns button{height:38px;border-radius:9px;background:var(--card2);font-size:13.5px;font-weight:700;}
 .xf-btns .xf-dep{color:var(--in);} .xf-btns .xf-wd{color:var(--out);}
@@ -271,6 +271,9 @@ body:has(#v-rec.on) .dock{display:block;}
 .e-in:focus-within{border-color:var(--on);} .e-in.err{border-color:var(--out);animation:shake .3s;}
 .e-in input{flex:1;width:100%;min-width:0;border:0;outline:0;background:none;font-size:16px;text-align:right;}
 .e-in span{font-size:12px;color:var(--ink3);}
+#r-fee,#i-fee,#f-fee{color:var(--out);}
+.e-in i.lb{font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap;}
+.frow span.lb{flex:0 0 46px;font-size:12.5px;font-weight:600;color:var(--ink2);}
 .e-note{font-size:11.5px;color:var(--out);text-align:right;white-space:pre-line;line-height:1.35;} .e-note:empty{display:none;}
 body:has(#v-rec.on) .toast{bottom:calc(66px + var(--tbh) + var(--safe-b));}
 body:has(#v-rec.on):has(#bsheet.on) .toast{width:max-content;bottom:calc(var(--bs-h,0px) + var(--kb,0px) + 8px);}
@@ -344,8 +347,8 @@ body:has(#v-rec.on):has(#bsheet.on) .toast{width:max-content;bottom:calc(var(--b
 #v-list .set-title{margin-bottom:0;}
 #v-list .mbar{margin-bottom:4px;}
 #v-list .mbar button{height:40px;}
-.h-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px;}
-.h-tabs button{height:34px;border-radius:9px;background:var(--card2);font-size:13px;font-weight:600;color:var(--ink2);}
+.h-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;}
+.h-tabs button{height:34px;border-radius:9px;background:var(--card2);font-size:12.5px;font-weight:600;color:var(--ink2);padding:0;}
 .h-tabs button.on{background:var(--card2);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);}
 .h-day{display:flex;justify-content:space-between;align-items:baseline;padding:16px 4px 6px;font-size:12.5px;color:var(--ink2);font-weight:600;}
 .h-day span:last-child{font-size:11.5px;font-weight:500;color:var(--ink3);font-variant-numeric:tabular-nums;}
@@ -949,10 +952,11 @@ if(a0){ try{ ok=sessionStorage.getItem(SK)==='1'||localStorage.getItem(KK)===tok
       <div class="e-row" id="r-chips"></div>
       <div class="e-row" id="r-pays"></div>
       <div class="e-row c2" id="r-amt-row">
-        <label class="e-in"><input id="r-amt" inputmode="numeric" autocomplete="off" placeholder="금액" oninput="fmtAmt(this);recPreview()"><span>원</span></label>
-        <label class="e-in" id="r-fee-box"><input id="r-fee" inputmode="numeric" autocomplete="off" placeholder="수수료" oninput="fmtAmt(this);recPreview()"><span>원</span></label>
+        <label class="e-in"><i class="lb">금액</i><input id="r-amt" inputmode="numeric" autocomplete="off" placeholder="0" oninput="fmtAmt(this);recPreview()"><span>원</span></label>
+        <label class="e-in" id="r-fee-box"><i class="lb">수수료</i><input id="r-fee" inputmode="numeric" autocomplete="off" placeholder="0" oninput="fmtAmt(this);recPreview()"><span>원</span></label>
       </div>
-      <label class="e-in" id="r-cash-box"><input id="r-cash" inputmode="numeric" autocomplete="off" placeholder="그중 현금 금액" oninput="fmtAmt(this);recPreview()"><span>원</span></label>
+      <label class="e-in" id="r-tip-box"><i class="lb">팁</i><input id="r-tip" inputmode="numeric" autocomplete="off" placeholder="0" oninput="fmtAmt(this);recPreview()"><span>원</span></label>
+      <label class="e-in" id="r-cash-box"><i class="lb">현금</i><input id="r-cash" inputmode="numeric" autocomplete="off" placeholder="0" oninput="fmtAmt(this);recPreview()"><span>원</span></label>
       <div class="e-note" id="r-rsv"></div>
       <div class="e-row c1"><button type="button" class="e-save" id="r-save" onclick="recSave()">추가</button></div>
     </div>
@@ -1106,7 +1110,7 @@ loadUser(window.appAuth&&window.appAuth.id());
 window.__switchUser=function(id){
   if(String(id).toLowerCase()===curUser) return;
   window.cloud&&window.cloud.use(id);
-  loadUser(id); rApp=null; ['r-amt','r-fee','r-cash'].forEach(i=>$(i).value=''); $('r-rsv').textContent=''; renderAll();
+  loadUser(id); rApp=null; ['r-amt','r-fee','r-tip','r-cash'].forEach(i=>$(i).value=''); $('r-rsv').textContent=''; renderAll();
 };
 window.__renameUser=function(old,id){
   try{ localStorage.setItem(userKey(id),JSON.stringify(state)); localStorage.removeItem(userKey(old)); }catch(e){}
@@ -1172,7 +1176,7 @@ function callReserve(amt,y,m){ return Math.round(amt*monthRate(y,m)/10)*10; }
 function previewReserve(){
   const el=$('rsv-prev'); if(!el||!sel) return;
   const [y,m]=sel.split('-').map(Number), gross=parseAmt($('f-amt').value);
-  const fee=$('f-fee')?parseAmt($('f-fee').value):0, amt=Math.max(0,gross-fee);
+  const fee=$('f-fee')?parseAmt($('f-fee').value):0, tip=$('f-tip')?parseAmt($('f-tip').value):0, amt=Math.max(0,gross-fee+tip);
   const head=amt&&fee?`수수료 뺀 수익 ${won(amt)}원\n`:'';
   el.style.whiteSpace='pre-line';
   const cash=selPay==='복합'&&$('f-cash')?parseAmt($('f-cash').value):0;
@@ -1229,7 +1233,7 @@ function shiftTag(ts){ const w=allShifts().find(w=>ts>=Math.floor(w.s/60000)*600
 // 내역 한 줄 왼쪽: 시간(크게) 위, 그 아래 앱/종류 이름 + 오른쪽에 메모
 function rowLeft(x,isIn,tag){
   const name=isIn?(x.app||'콜'):x.type;
-  return `<div style="min-width:0"><div class="t">${timeOf(x.ts)||'시간 없음'}${tag?`<span class="tg">${tag}</span>`:''}</div><div class="n">${esc(name)}${x.memo?`<span class="m">${esc(x.memo)}</span>`:''}</div></div>`;
+  return `<div style="min-width:0"><div class="t">${timeOf(x.ts)||'시간 없음'}${tag?`<span class="tg">${tag}</span>`:''}</div><div class="n">${esc(name)}${x.tip?`<span class="m">팁 ${won(x.tip)}</span>`:''}${x.memo?`<span class="m">${esc(x.memo)}</span>`:''}</div></div>`;
 }
 const feeSm=()=>'';
 function histRow(k,kind,x,view){
@@ -1243,12 +1247,11 @@ function totalBalance(){
   for(const e of state.xfers||[]) b+=e.kind==='dep'?(e.amt||0):-(e.amt||0);
   return b;
 }
-// 월 잔액: 그 달 순수익 + 그 달 입출금 (매달 0에서 시작해요)
+// 월 수익: 그 달 순수익 (달력과 같은 값, 입출금 제외)
 function monthBalance(y,m){
   const pre=`${y}-${pad(m)}-`; let b=0;
   for(const k in state.days){ if(k.startsWith(pre)) b+=dayTotals(k).net; }
-  for(const e of state.xfers||[]){ if(dateKey(e.ts).startsWith(pre)) b+=e.kind==='dep'?(e.amt||0):-(e.amt||0); }
-  return b;
+  return b;   // 그달 수익 = 순수익 (입출금은 반영하지 않아요)
 }
 function xfRow(x){
   const dep=x.kind==='dep', sub=[timeOf(x.ts),x.memo?esc(x.memo):''].filter(Boolean).join(' · ');
@@ -1297,9 +1300,9 @@ function renderList(){
   $('v-list').querySelector('.pg').textContent=hOnly?'오늘 내역':'내역';
   const bal=monthBalance(hy,hm);
   $('h-sum').innerHTML=`<small>${hm}월 수익</small><b class="${bal>=0?'pos':'neg'}">${won(bal)}원</b>`;
-  $('h-tabs').innerHTML=[['all','전체'],['in','수익'],['out','지출'],['tr','현금/이체'],['xf','입출금']].map(([k,l])=>`<button class="${hf===k?'on':''}" onclick="setHistFilter('${k}')">${l}</button>`).join('');
+  $('h-tabs').innerHTML=[['all','전체'],['in','수익'],['out','지출'],['tr','현금/이체']].map(([k,l])=>`<button class="${hf===k?'on':''}" onclick="setHistFilter('${k}')">${l}</button>`).join('');
   const pre=`${hy}-${pad(hm)}-`, keySet=new Set(Object.keys(state.days));
-  (state.xfers||[]).forEach(e=>keySet.add(dateKey(e.ts)));
+  if(hf==='xf') hf='all';
   const days=[...keySet].filter(k=>hOnly?k===todayKey():k.startsWith(pre)).sort().reverse();
   const dow=['일','월','화','수','목','금','토'];
   let h=''; const T={inc:0,nIn:0,exp:0,nOut:0,cash:0,tf:0,dep:0,wd:0};
@@ -1307,7 +1310,6 @@ function renderList(){
     const r=state.days[k]||{}, rows=[];
     if(hf==='all'||hf==='in'||hf==='tr') (r.calls||[]).forEach((x,i)=>{ if(hf!=='tr'||x.pay==='이체'||x.pay==='현금') rows.push({kind:'in',x,i}); });
     if(hf==='all'||hf==='out') (r.exps||[]).forEach((x,i)=>rows.push({kind:'out',x,i}));
-    if(hf==='all'||hf==='xf') (state.xfers||[]).filter(e=>dateKey(e.ts)===k).forEach((x,i)=>rows.push({kind:'xf',x,i}));
     if(!rows.length) continue;
     for(const o of rows){ const x=o.x;
       if(o.kind==='in'){ T.inc+=x.amt||0; T.nIn++; if(x.pay==='현금') T.cash+=x.amt||0; else if(x.pay==='이체') T.tf+=x.amt||0; }
@@ -1316,19 +1318,17 @@ function renderList(){
     rows.sort((a,b)=>((b.x.ts||0)-(a.x.ts||0))||(b.i-a.i));
     const d=Number(k.slice(8)), wd=dow[new Date(hy,hm-1,d).getDay()];
     const inc=rows.filter(o=>o.kind==='in').reduce((a,o)=>a+o.x.amt,0), exp=rows.filter(o=>o.kind==='out').reduce((a,o)=>a+o.x.amt,0);
-    const xf=rows.filter(o=>o.kind==='xf').reduce((a,o)=>a+(o.x.kind==='dep'?o.x.amt:-o.x.amt),0);
-    const net=(hf==='in'||hf==='tr')?inc:hf==='out'?-exp:hf==='xf'?xf:inc-exp+xf;
+    const net=(hf==='in'||hf==='tr')?inc:hf==='out'?-exp:inc-exp;
     h+=`<div class="h-day"><span>${hm}월 ${d}일 (${wd})</span><span>${net>0?'+':''}${won(net)}원</span></div><div class="h-grp">`;
     for(const o of rows) h+=o.kind==='xf'?xfRow(o.x):histRow(k,o.kind,o.x,'v-list');
     h+='</div>';
   }
   // 탭별 소계
   const sub={
-    all:[['수익',won(T.inc)],['지출',mwon(T.exp),T.exp?'neg':''],['입출금',(T.dep-T.wd>0?'+':'')+won(T.dep-T.wd),T.dep-T.wd<0?'neg':'']],
+    all:[['수익',won(T.inc)],['지출',mwon(T.exp),T.exp?'neg':''],['순수익',won(T.inc-T.exp),T.inc-T.exp>=0?'pos':'neg']],
     in:[['수익 합계',won(T.inc),'pos'],['콜수',T.nIn+'건']],
     out:[['지출 합계',mwon(T.exp),T.exp?'neg':''],['건수',T.nOut+'건']],
     tr:[['현금',won(T.cash)],['이체',won(T.tf)],['합계',won(T.cash+T.tf),'pos']],
-    xf:[['입금',won(T.dep),'pos'],['출금',mwon(T.wd),T.wd?'neg':''],['합계',(T.dep-T.wd>0?'+':'')+won(T.dep-T.wd),T.dep-T.wd<0?'neg':'']],
   }[hf]||[];
   $('h-sub').style.gridTemplateColumns=`repeat(${sub.length||1},minmax(0,1fr))`;
   $('h-sub').innerHTML=sub.length?sumCells(sub):'';
@@ -1344,7 +1344,7 @@ function inlToggle(k,kind,id){
   const x=findEntry(k,kind,id); if(!x) return;
   const f=n=>n?n.toLocaleString('ko-KR'):'';
   const td=x.ts?new Date(x.ts):null;
-  inl={k,dk:k,nd:td&&dateKey(x.ts)!==k?1:0,kind,id,no:!td,th:(td||new Date()).getHours(),tm:(td||new Date()).getMinutes(),app:x.app||'',pay:x.pay||'',type:x.type,memo:x.memo||'',amt:f(x.amt+(kind==='call'?(x.fee||0):0)),fee:f(x.fee),cash:f(x.cash)};
+  inl={k,dk:k,nd:td&&dateKey(x.ts)!==k?1:0,kind,id,no:!td,th:(td||new Date()).getHours(),tm:(td||new Date()).getMinutes(),app:x.app||'',pay:x.pay||'',type:x.type,memo:x.memo||'',amt:f(x.amt+(kind==='call'?(x.fee||0)-(x.tip||0):0)),fee:f(x.fee),tip:f(x.tip),cash:f(x.cash)};
   inlRender();
   setTimeout(()=>{ const el=(document.querySelector('#sheet.on .inl')||document.querySelector('.view.on .inl')); if(el) el.scrollIntoView({block:'nearest',behavior:'smooth'}); },30);
 }
@@ -1383,10 +1383,11 @@ function inlHtml(id,view){
   if(!inl||inl.id!==id||!$(view).classList.contains('on')) return '';
   const call=inl.kind==='call';
   const btn=(on,label,act)=>`<button type="button" class="${on?'on':''}" onclick="${act}">${label}</button>`;
-  const input=(key,ph)=>`<label class="e-in"><input id="i-${key}" inputmode="numeric" autocomplete="off" placeholder="${ph}" value="${inl[key]}" oninput="fmtAmt(this);inl.${key}=this.value"><span>원</span></label>`;
+  const LB={amt:'금액',fee:'수수료',tip:'팁',cash:'현금'};
+  const input=(key,ph)=>`<label class="e-in"><i class="lb">${LB[key]||''}</i><input id="i-${key}" inputmode="numeric" autocomplete="off" placeholder="0" value="${inl[key]}" oninput="fmtAmt(this);inl.${key}=this.value"><span>원</span></label>`;
   return `<div class="entry inl${call?'':' exp'}">
     <div class="e-row${call?'':' c3'}">${call?state.apps.map((a,i)=>btn(a===inl.app,esc(a),`inlApp(${i})`)).join(''):TYPES.map(t=>btn(t===inl.type,t,`inlSet('type','${t}')`)).join('')}</div>
-    <div class="e-row ${call?'c2':'c1'}">${input('amt','금액')}${call?input('fee','수수료'):''}</div>
+    <div class="e-row c1">${input('amt','금액')}${call?input('fee','수수료')+input('tip','팁'):''}</div>
     ${call?`<div class="e-row">${['카드','현금','이체','복합'].map(p=>btn(p===inl.pay,p,`inlSet('pay','${p}')`)).join('')}</div>`:''}
     ${call&&inl.pay==='복합'?input('cash','그중 현금 금액'):''}
     ${inlTimeRow()}
@@ -1396,14 +1397,14 @@ function inlHtml(id,view){
 }
 function inlSave(){
   const x=inl&&findEntry(inl.k,inl.kind,inl.id); if(!x){ inl=null; return renderAll(); }
-  const call=inl.kind==='call', gross=parseAmt(inl.amt), fee=call?parseAmt(inl.fee):0;
+  const call=inl.kind==='call', gross=parseAmt(inl.amt), fee=call?parseAmt(inl.fee):0, tip=call?parseAmt(inl.tip):0;
   if(!gross) return toast('금액을 입력하세요');
   if(fee>=gross) return toast('수수료는 금액보다 작아야 해요');
   const cash=call&&inl.pay==='복합'?parseAmt(inl.cash):0;
   if(call&&inl.pay==='복합'&&(!cash||cash>=gross)) return toast('현금 금액은 0보다 크고 전체 금액보다 작아야 해요');
   if(inl.th!==''){ const msg=shiftCheck(inl.dk,tsFor(inl.dk,inl.th,inl.tm,inl.nd),true); if(msg) return toast(msg); }
   if(call){
-    Object.assign(x,{amt:gross-fee,fee,pay:inl.pay,app:inl.app}); delete x.card; delete x.cash;
+    Object.assign(x,{amt:gross-fee+tip,fee,pay:inl.pay,app:inl.app}); delete x.card; delete x.cash; if(tip) x.tip=tip; else delete x.tip;
     if(inl.pay==='복합') Object.assign(x,{card:gross-cash,cash});
   } else Object.assign(x,{amt:gross,type:inl.type});
   x.memo=inl.memo.trim();
@@ -1534,15 +1535,15 @@ function renderEntry(){
   else chips.innerHTML=isCall
     ?state.apps.map((a,i)=>`<button type="button" class="${a===rApp?'on':''}" onclick="recApp(${i})">${esc(a)}</button>`).join('')
     :TYPES.map((t,i)=>`<button type="button" class="${t===rType?'on':''}" onclick="recType(${i})">${t}</button>`).join('');
-  $('r-amt-row').className='e-row '+(isCall?'c2':'c1');
-  $('r-fee-box').style.display=isCall?'':'none';
+  $('r-amt-row').className='e-row c1';
+  $('r-fee-box').style.display=isCall?'':'none'; $('r-tip-box').style.display=isCall?'':'none';
   $('r-pays').style.display=isCall?'':'none';
   $('r-pays').innerHTML=['카드','현금','이체','복합'].map(p=>`<button type="button" class="${p===rPay?'on':''}" onclick="recPay('${p}')">${p}</button>`).join('');
   $('r-cash-box').style.display=isCall&&rPay==='복합'?'':'none';
 }
 function recPreview(){
   const el=$('r-rsv'), d=new Date(), y=d.getFullYear(), m=d.getMonth()+1;
-  const amt=Math.max(0,parseAmt($('r-amt').value)-parseAmt($('r-fee').value));
+  const amt=Math.max(0,parseAmt($('r-amt').value)-parseAmt($('r-fee').value)+(rMode==='call'?parseAmt($('r-tip').value):0));
   el.textContent=rMode==='call'&&amt?`세금 약 ${won(callReserve(amt,y,m))}원 빼두세요 (${(monthRate(y,m)*100).toFixed(1)}%)`:'';
 }
 function recErr(id,msg){
@@ -1552,7 +1553,7 @@ function recErr(id,msg){
 function recSave(){
   const isCall=rMode==='call';
   let amt=parseAmt($('r-amt').value);
-  const fee=isCall?parseAmt($('r-fee').value):0;
+  const fee=isCall?parseAmt($('r-fee').value):0, tip=isCall?parseAmt($('r-tip').value):0;
   if(!amt) return recErr('r-amt','금액을 입력하세요');
   if(fee>=amt) return recErr('r-fee','수수료는 금액보다 작아야 해요');
   let cash=0, card=0;
@@ -1560,16 +1561,16 @@ function recSave(){
     cash=parseAmt($('r-cash').value); card=amt-cash;
     if(!cash||card<=0) return recErr('r-cash','현금 금액은 0보다 크고 전체 금액보다 작아야 해요');
   }
-  amt-=fee;
+  amt=amt-fee+tip;
   recView=null;
   if(!state.settings.onAt){ closeEntry(); toast('출근을 먼저 눌러주세요'); return; }
   const auto=false;
   const k=todayKey(), r=state.days[k]=state.days[k]||{calls:[],exps:[]};
   r.calls=r.calls||[]; r.exps=r.exps||[];
-  if(isCall) r.calls.push({id:uid(),amt,fee,pay:rPay,...(rPay==='복합'?{card,cash}:{}),memo:'',app:rApp,ts:Date.now()});
+  if(isCall) r.calls.push({id:uid(),amt,fee,...(tip?{tip}:{}),pay:rPay,...(rPay==='복합'?{card,cash}:{}),memo:'',app:rApp,ts:Date.now()});
   else r.exps.push({id:uid(),type:rType,amt,memo:'',ts:Date.now()});
   touch();
-  ['r-amt','r-fee','r-cash'].forEach(id=>$(id).value='');
+  ['r-amt','r-fee','r-tip','r-cash'].forEach(id=>$(id).value='');
   if(document.activeElement) document.activeElement.blur();
   recPreview(); closeEntry(); renderAll();
   toast(`${auto?'출근 처리됐어요 '+timeOf(state.settings.onAt)+'\n':''}${isCall?(rApp||'콜'):rType} ${won(amt)}원 추가했어요`);
@@ -2107,7 +2108,7 @@ function startEdit(kind,id){
   if(kind==='call'){ selApp=x.app||''; selPay=x.pay||''; } else expType=x.type;
   renderSheet();
   const set=(i,n)=>{ if($(i)) $(i).value=n?n.toLocaleString('ko-KR'):''; };
-  set('f-amt',x.amt+(kind==='call'?(x.fee||0):0)); set('f-fee',x.fee); set('f-cash',x.cash);
+  set('f-amt',x.amt+(kind==='call'?(x.fee||0)-(x.tip||0):0)); set('f-fee',x.fee); set('f-tip',x.tip); set('f-cash',x.cash);
   previewReserve();
   setTimeout(()=>$('sh-form').scrollIntoView({block:'nearest',behavior:'smooth'}),80);
 }
@@ -2153,10 +2154,10 @@ function renderSheet(){
       <button id="md-exp" class="${mode==='exp'?'on':''}" onclick="setMode('exp')">지출</button>
     </div>
     ${mode==='exp'?`<div class="chips">${TYPES.map(t=>`<button class="chip ${t===expType?'on':''}" onclick="setType(this,'${t}')">${t}</button>`).join('')}</div>`:'<div id="app-sec"></div>'}
-    <div class="frow"><input id="f-amt" inputmode="numeric" placeholder="금액 직접 입력" oninput="fmtAmt(this);previewReserve()"><span class="unit">원</span></div>
-    ${mode==='call'?'<div class="frow" style="margin-top:8px"><input id="f-fee" inputmode="numeric" placeholder="수수료 (없으면 비움)" oninput="fmtAmt(this);previewReserve()"><span class="unit">원</span></div>':''}
+    <div class="frow"><span class="lb">금액</span><input id="f-amt" inputmode="numeric" placeholder="0" oninput="fmtAmt(this);previewReserve()"><span class="unit">원</span></div>
+    ${mode==='call'?'<div class="frow" style="margin-top:8px"><span class="lb">수수료</span><input id="f-fee" inputmode="numeric" placeholder="0" oninput="fmtAmt(this);previewReserve()"><span class="unit">원</span></div><div class="frow" style="margin-top:8px"><span class="lb">팁</span><input id="f-tip" inputmode="numeric" placeholder="0" oninput="fmtAmt(this);previewReserve()"><span class="unit">원</span></div>':''}
     ${mode==='call'?`<div class="pays">${['카드','현금','이체','복합'].map(p=>`<button type="button" class="${p===selPay?'on':''}" onclick="pickPay(this,'${p}')">${p}</button>`).join('')}</div>
-    <div class="frow" id="cash-row" style="display:${selPay==='복합'?'flex':'none'}"><input id="f-cash" inputmode="numeric" placeholder="그중 현금 금액" oninput="fmtAmt(this);previewReserve()"><span class="unit">원</span></div>`:''}
+    <div class="frow" id="cash-row" style="display:${selPay==='복합'?'flex':'none'}"><span class="lb">현금</span><input id="f-cash" inputmode="numeric" placeholder="0" oninput="fmtAmt(this);previewReserve()"><span class="unit">원</span></div>`:''}
     ${mode==='call'?'<div class="rsv-prev" id="rsv-prev"></div>':''}
     ${editing?edTimeRow():addTimeRow()}
     <div class="btn-row">${editing?'<button class="btn add-more" onclick="cancelEdit()">취소</button><button class="btn primary" onclick="addEntry()">수정 저장</button>':'<button class="btn add-more" onclick="addEntry(true)">추가</button><button class="btn primary" onclick="addEntry()">저장</button>'}</div>`;
@@ -2219,7 +2220,7 @@ function renderAppList(){
 
 function addEntry(keep){
   let amt=parseAmt($('f-amt').value);
-  const fee=mode==='call'&&$('f-fee')?parseAmt($('f-fee').value):0;
+  const fee=mode==='call'&&$('f-fee')?parseAmt($('f-fee').value):0, tip=mode==='call'&&$('f-tip')?parseAmt($('f-tip').value):0;
   if(amt&&fee>=amt){
     const ff=$('f-fee'); ff.classList.add('err'); setTimeout(()=>ff.classList.remove('err'),1500);
     toast('수수료는 금액보다 작아야 해요'); ff.focus(); return;
@@ -2227,7 +2228,7 @@ function addEntry(keep){
   if(!amt){
     if(editing||keep||fee){
       const fa=$('f-amt'); fa.classList.add('err'); fa.placeholder='금액을 입력하세요';
-      setTimeout(()=>{ fa.classList.remove('err'); fa.placeholder='금액 직접 입력'; },1500);
+      setTimeout(()=>{ fa.classList.remove('err'); fa.placeholder='0'; },1500);
       toast('금액을 입력하세요'); focusAmt();
     } else { draftIds=[]; addOpen=false; renderSheet(); }
     return;
@@ -2249,14 +2250,14 @@ function addEntry(keep){
     const eh=$('ed-h')?$('ed-h').value:'';
     if(eh!==''){ const msg=shiftCheck(sel,tsFor(sel,+eh,+$('ed-m').value),true); if(msg) return toast(msg); }
   }
-  amt-=fee;
+  amt=amt-fee+tip;
   const memo='';
   const r=state.days[sel]=state.days[sel]||{calls:[],exps:[]};
   r.calls=r.calls||[]; r.exps=r.exps||[];
   if(editing){
     const x=(editing.kind==='call'?r.calls:r.exps).find(e=>e.id===editing.id);
     if(x){
-      if(editing.kind==='call'){ Object.assign(x,{amt,fee,pay,app:selApp}); delete x.card; delete x.cash; if(pay==='복합') Object.assign(x,{card,cash}); }
+      if(editing.kind==='call'){ Object.assign(x,{amt,fee,pay,app:selApp}); if(tip) x.tip=tip; else delete x.tip; delete x.card; delete x.cash; if(pay==='복합') Object.assign(x,{card,cash}); }
       else Object.assign(x,{amt,type:expType});
       const eh=$('ed-h')?$('ed-h').value:null;
       if(eh===''){ delete x.ts; }
@@ -2265,11 +2266,11 @@ function addEntry(keep){
     editing=null; addOpen=false; touch(); renderSheet(); renderAll(); toast('수정했어요'); return;
   }
   const id=uid();
-  if(mode==='call') r.calls.push({id,amt,fee,pay,...(pay==='복합'?{card,cash}:{}),memo,app:selApp,ts:newTs});
+  if(mode==='call') r.calls.push({id,amt,fee,...(tip?{tip}:{}),pay,...(pay==='복합'?{card,cash}:{}),memo,app:selApp,ts:newTs});
   else r.exps.push({id,type:expType,amt,memo,ts:newTs});
   touch();
   const label=mode==='call'?(selApp||'콜'):expType;
-  if(keep){ draftIds.push(id); $('f-amt').value=''; if($('f-fee')) $('f-fee').value=''; if($('f-cash')) $('f-cash').value=''; previewReserve(); renderSheetList(); renderAll(); toast(`${label} ${won(amt)}원 추가했어요`); focusAmt(); return; }
+  if(keep){ draftIds.push(id); $('f-amt').value=''; if($('f-fee')) $('f-fee').value=''; if($('f-tip')) $('f-tip').value=''; if($('f-cash')) $('f-cash').value=''; previewReserve(); renderSheetList(); renderAll(); toast(`${label} ${won(amt)}원 추가했어요`); focusAmt(); return; }
   draftIds=[]; addOpen=false; renderSheet(); renderAll();
   toast(`${label} ${won(amt)}원 저장했어요`);
 }
