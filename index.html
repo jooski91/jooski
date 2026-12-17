@@ -64,7 +64,10 @@ main{flex:1;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrol
 .r-tools{display:flex;align-items:center;gap:6px;}
 .shv-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;} .shv-top>span{font-size:13px;font-weight:700;color:var(--ink2);}
 .r-tool{height:24px;min-width:62px;padding:0 8px;white-space:nowrap;border-radius:7px;background:var(--card3);color:var(--ink2);font-size:11.5px;font-weight:600;}
-.r-tool.rm{color:var(--out);} .r-tool:active{opacity:.7;}
+.r-tool.x{min-width:0;width:28px;padding:0;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;} .r-tool.x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none;}
+.tm-link{display:inline;text-align:left;font:inherit;color:inherit;background:none;padding:0;border-bottom:1px dashed var(--ink3);}
+.tm-link:active{opacity:.7;}
+#v-rec .rbar .tm-link{height:auto;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.5;} .r-tool:active{opacity:.7;}
 .sc-btns{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px;}
 .sc-btns.two{grid-template-columns:1fr 1fr;}
 .r-all{margin-top:8px;}
@@ -1512,7 +1515,7 @@ function settleHtml(w,D,o){
   const r=(k,v,c,x)=>`<div class="stl-r${x?' '+x:''}"><span>${k}</span><b class="${c||''}">${v}</b></div>`;
   const gin=`<span>목표 <b>${calls.length}/${goal}콜</b></span><span class="goal-bar"><i style="width:${Math.min(100,pct)}%"></i></span><em>${pct}%</em>`;
   return `<div class="stl-card">${r('콜수',calls.length+'건')}${r('수익',won(inc)+'원')}${r('지출',(exp?'-':'')+won(exp)+'원',exp?'neg':'')}${r('순수익',won(net)+'원',net>=0?'pos':'neg','sep big')}</div>
-    <div class="stl-card">${o.rec?'':r('출근 ~ 퇴근',hm24(w.s)+' ~ '+(on?'근무중':hm24(w.e)))}${r('근무시간',S.dur)}${r('콜 평균',avg)}${r('시급',S.hourly+(S.hourly.endsWith('원')?'/시간':''),S.net>=0?'pos':'neg')}${o.rec?`<button type="button" class="goal" onclick="editGoal()" aria-label="일일 목표 변경">${gin}</button>`:`<div class="goal">${gin}</div>`}</div>`;
+    <div class="stl-card">${o.rec?'':r('출근 ~ 퇴근',`<button type="button" class="tm-link" onclick="openEditShift(${w.s})" aria-label="출근 퇴근 시간 수정">${hm24(w.s)} ~ ${on?'근무중':hm24(w.e)}</button>`)}${r('근무시간',S.dur)}${r('콜 평균',avg)}${r('시급',S.hourly+(S.hourly.endsWith('원')?'/시간':''),S.net>=0?'pos':'neg')}${o.rec?`<button type="button" class="goal" onclick="editGoal()" aria-label="일일 목표 변경">${gin}</button>`:`<div class="goal">${gin}</div>`}</div>`;
 }
 const sumCells=list=>list.map(([k,v,c])=>`<div><small>${k}</small><b class="${c||''}">${v}</b></div>`).join('');
 const todayKey=()=>dateKey(Date.now());
@@ -1616,7 +1619,7 @@ function renderRec(){
   const w=viewShift(), D=w?shiftData(w):{calls:[],exps:[],kOf:{}};
   const calls=D.calls, exps=D.exps, kOf=D.kOf, on=!!(w&&w.on);
   { const l=allShifts(), i=w?l.findIndex(x=>x.s===w.s):-1;
-    $('r-date').innerHTML=!w?'출근 전이에요<small>출근을 누르면 기록이 시작돼요</small>':`${mdw(w.s)} ${hm24(w.s)} ${on?'출근':'~ '+mdw(w.e)+' '+hm24(w.e)}`;
+    $('r-date').innerHTML=!w?'출근 전이에요<small>출근을 누르면 기록이 시작돼요</small>':`<button type="button" class="tm-link" onclick="openEditShift(${w.s})" aria-label="출근 퇴근 시간 수정">${mdw(w.s)} ${hm24(w.s)} ${on?'출근':'~ '+mdw(w.e)+' '+hm24(w.e)}</button>`;
     $('r-prev').disabled=!(i>0); $('r-next').disabled=!(i>=0&&i<l.length-1); }
   const inc=sum(calls), exp=sum(exps), fee=calls.reduce((a,x)=>a+(x.fee||0),0);
   $('r-tools').style.display=w?'':'none'; $('r-tools').innerHTML=w?`<span>출근카드</span><div class="r-tools">${shiftTools(w)}</div>`:'';
@@ -2421,7 +2424,7 @@ function shiftBody(w,o){
   if(btns.length>1&&btns.length%2) btns[btns.length-1]=btns[btns.length-1].replace('class="btn ','class="btn wide ');
   return `<div class="shv">
     ${tools?`<div class="shv-top"><span>출근카드</span><div class="r-tools">${tools}</div></div>`:''}
-    <div class="r-date">${date}</div>
+    <div class="r-date"><button type="button" class="tm-link" onclick="openEditShift(${w.s})" aria-label="출근 퇴근 시간 수정">${date}</button></div>
     ${settleHtml(w,D)}
     <div class="card r-card"><div class="r-head"><h2>앱별 콜</h2><span>총 ${calls.length}건</span></div><div class="r-apps">${Object.keys(by).map(a=>`<div class="r-app${by[a].n?'':' zero'}"><small>${esc(a)}</small><b>${by[a].n}건</b><em>${by[a].n?won(by[a].amt):''}</em></div>`).join('')}</div>
       <div class="r-head r-sub"><h2>결제별</h2></div><div class="r-apps three">${Object.keys(got).map(k=>`<div class="r-app${got[k]?'':' zero'}"><small>${k}</small><b>${won(got[k])}</b></div>`).join('')}</div>
@@ -2453,9 +2456,8 @@ const parseHM=v=>{ const m=String(v).trim().match(/^(\d{1,2}):?(\d{2})$/); if(!m
 const tmSel=(id,ts)=>{ const d=new Date(ts), H=d.getHours(), M=d.getMinutes(), o=(n,v)=>Array.from({length:n},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${pad(i)}</option>`).join(''); return `<select id="${id}-h" aria-label="시">${o(24,H)}</select><select id="${id}-m" aria-label="분">${o(60,M)}</select>`; };
 function shiftTools(w){
   const on=!!w.on;
-  return (on?'':`<button type="button" class="r-tool" onclick="saveCardImg(${w.s})">저장</button>`)
-    +`<button type="button" class="r-tool" onclick="openEditShift(${w.s})">시간 수정</button>`
-    +(on?'':`<button type="button" class="r-tool rm" onclick="delShift(${w.s})">삭제</button>`);
+  return on?'':`<button type="button" class="r-tool x" onclick="saveCardImg(${w.s})" aria-label="카드 이미지 저장"><svg viewBox="0 0 12 12"><path d="M6 1.5 V7.5 M3.4 5.2 L6 7.8 L8.6 5.2 M2 10.2 H10"/></svg></button>`
+    +`<button type="button" class="r-tool x" onclick="delShift(${w.s})" aria-label="출근카드 삭제"><svg viewBox="0 0 12 12"><path d="M2 2 L10 10 M10 2 L2 10"/></svg></button>`;
 }
 // 출근카드의 출근·퇴근 날짜와 시간을 고쳐요
 function shDateSel(id,baseMs,curMs){
