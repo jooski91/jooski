@@ -2467,8 +2467,12 @@ function saveAddShift(k){
 // ───────── 백업 / 복원 (폰 안에서 처리) ─────────
 function backupFile(){
   const d=new Date();
+  const ds=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
   const nick=(state.settings.nick||'').replace(/[\\/:*?"<>|\s]+/g,'_');
-  const name=`driver-ledger-backup${nick?'-'+nick:''}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+  const def='백업'+(nick?'-'+nick:'')+'-'+ds;
+  const ans=prompt('백업 파일 이름을 입력하세요',def); if(ans===null) return;
+  const base=ans.trim().replace(/\.json$/i,'').replace(/[\\/:*?"<>|]+/g,'_')||def;
+  const name=base+'.json';
   const blob=new Blob([JSON.stringify(state)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download=name;
