@@ -264,6 +264,9 @@ body:has(#v-rec.on) .dock{display:block;}
 .tb-item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
 .tb-item.on{color:var(--accent);}
 .tb-item:active{opacity:.7;}
+#v-map.on{display:flex;flex-direction:column;height:calc(100dvh - var(--tbh) - 2 * var(--safe-b) - 24px);}
+#v-map .map-box{flex:1;min-height:0;padding-top:6px;}
+#v-map iframe{display:block;width:100%;height:100%;border:0;border-radius:16px;background:var(--bg);}
 .dock .sumbox{margin-bottom:6px;}
 .entry{--bh:40px;--on:var(--accent);display:flex;flex-direction:column;gap:6px;}
 .entry.exp{--on:var(--out);}
@@ -883,6 +886,13 @@ if(a0){ try{ ok=sessionStorage.getItem(SK)==='1'||localStorage.getItem(KK)===tok
   </section>
 
   <!-- 설정 -->
+  <!-- 지도 -->
+  <section class="view" id="v-map">
+    <div class="set-title"><span class="brand"><svg class="b-logo" aria-hidden="true"><use href="#brand-sym"/></svg><b>Ledger</b></span><span class="tr"><button type="button" class="duty" role="switch" aria-checked="false" onclick="toggleDuty()"><span class="duty-t">출근</span><i></i></button><button type="button" class="menu-btn" onclick="openMenu()" aria-label="메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div>
+    <div class="toolbar"><span class="pg">지도</span></div>
+    <div class="map-box"><iframe id="map-frame" title="행정구역 지도" allow="geolocation"></iframe></div>
+  </section>
+
   <section class="view" id="v-set">
     <div class="set-title"><span class="brand"><svg class="b-logo" aria-hidden="true"><use href="#brand-sym"/></svg><b>Ledger</b></span><span class="tr"><button type="button" class="duty" role="switch" aria-checked="false" onclick="toggleDuty()"><span class="duty-t">출근</span><i></i></button><button type="button" class="menu-btn" onclick="openMenu()" aria-label="메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div>
     <div class="toolbar"><span class="pg">설정</span><span class="tp"></span></div>
@@ -963,6 +973,7 @@ if(a0){ try{ ok=sessionStorage.getItem(SK)==='1'||localStorage.getItem(KK)===tok
   <button type="button" class="tb-item" data-v="cal" onclick="go('cal')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>달력</button>
   <button type="button" class="tb-item" data-v="list" onclick="go('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>내역</button>
   <button type="button" class="tb-item" data-v="stats" onclick="go('stats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M12 20V4M19 20v-6"/></svg>통계</button>
+  <button type="button" class="tb-item" data-v="map" onclick="go('map')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>지도</button>
   <button type="button" class="tb-item" data-v="set" onclick="go('set')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2"/><circle cx="8.5" cy="17" r="2"/></svg>설정</button>
 </nav>
 <div class="bs-ov" id="bs-ov" onclick="closeEntry()"></div>
@@ -997,6 +1008,7 @@ if(a0){ try{ ok=sessionStorage.getItem(SK)==='1'||localStorage.getItem(KK)===tok
     <button class="dr-item" data-v="cal" onclick="go('cal')">달력</button>
     <button class="dr-item" data-v="list" onclick="go('list')">내역</button>
     <button class="dr-item" data-v="stats" onclick="go('stats')">통계</button>
+    <button class="dr-item" data-v="map" onclick="go('map')">지도</button>
     <button class="dr-item" data-v="set" onclick="go('set')">설정</button>
   </div>
   <div class="dr-foot">
@@ -1212,7 +1224,8 @@ function previewReserve(){
 // ───────── 화면 전환 ─────────
 const now=new Date();
 let cy=now.getFullYear(), cm=now.getMonth()+1, ay=now.getFullYear();
-const TABS=['rec','cal','list','stats','set'];
+const TABS=['rec','cal','list','stats','map','set'];
+function initMap(){ const f=$('map-frame'); if(f&&!f.getAttribute('src')) f.setAttribute('src','map/index.html'); }
 function go(v,dir){
   try{ sessionStorage.setItem('driver_ledger_view',v); }catch(e){}
   document.querySelectorAll('.view').forEach(e=>e.classList.remove('on','sl-l','sl-r'));
@@ -1221,6 +1234,7 @@ function go(v,dir){
   document.querySelectorAll('.dr-item,.tb-item').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   closeMenu(); closeEntry(); hOnly=false; inl=null; if(sel) closeDay();
   document.querySelector('main').scrollTop=0;
+  if(v==='map') initMap();
   renderAll();
   if(v==='cal') selDefault();
 }
